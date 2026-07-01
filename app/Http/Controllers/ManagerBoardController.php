@@ -21,6 +21,7 @@ class ManagerBoardController extends Controller
         return view('dashboard.manager', [
             'tickets' => $this->tickets->managerBoardTickets(),
             'analysts' => User::query()->where('role', UserRole::Analista)->get(),
+            'recentActivity' => $this->tickets->recentActivity(),
         ]);
     }
 }

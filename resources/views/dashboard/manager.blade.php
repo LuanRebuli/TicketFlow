@@ -27,35 +27,41 @@
         @endforeach
     </div>
 
-    <div class="flex gap-4 overflow-x-auto pb-4">
-        <div class="flex w-72 shrink-0 flex-col rounded-lg border border-dashed border-ink-700 bg-ink-900/40">
-            <div class="border-b border-ink-700 px-4 py-3">
-                <p class="font-mono text-xs uppercase tracking-wide text-paper-400">Não atribuído</p>
-                <p class="text-xs text-paper-400">{{ $unassigned->count() }} chamado(s)</p>
-            </div>
-            <div class="board-column flex-1 space-y-3 p-3" data-analyst-id="">
-                @foreach ($unassigned as $ticket)
-                    @include('dashboard.partials.board-card', ['ticket' => $ticket])
-                @endforeach
-            </div>
-        </div>
-
-        @foreach ($analysts as $analyst)
-            <div class="flex w-72 shrink-0 flex-col rounded-lg border border-ink-700 bg-ink-900">
-                <div class="flex items-center gap-2 border-b border-ink-700 px-4 py-3">
-                    <x-user-avatar :user="$analyst" size="h-6 w-6 text-[10px]" />
-                    <div class="min-w-0">
-                        <p class="truncate text-sm font-medium text-paper-100">{{ $analyst->name }}</p>
-                        <p class="text-xs text-paper-400">{{ $tickets->where('analyst_id', $analyst->id)->count() }} chamado(s)</p>
-                    </div>
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
+        <div class="flex gap-4 overflow-x-auto pb-4">
+            <div class="flex w-72 shrink-0 flex-col rounded-lg border border-dashed border-ink-700 bg-ink-900/40">
+                <div class="border-b border-ink-700 px-4 py-3">
+                    <p class="font-mono text-xs uppercase tracking-wide text-paper-400">Não atribuído</p>
+                    <p class="text-xs text-paper-400">{{ $unassigned->count() }} chamado(s)</p>
                 </div>
-                <div class="board-column flex-1 space-y-3 p-3" data-analyst-id="{{ $analyst->id }}">
-                    @foreach ($tickets->where('analyst_id', $analyst->id) as $ticket)
+                <div class="board-column flex-1 space-y-3 p-3" data-analyst-id="">
+                    @foreach ($unassigned as $ticket)
                         @include('dashboard.partials.board-card', ['ticket' => $ticket])
                     @endforeach
                 </div>
             </div>
-        @endforeach
+
+            @foreach ($analysts as $analyst)
+                <div class="flex w-72 shrink-0 flex-col rounded-lg border border-ink-700 bg-ink-900">
+                    <div class="flex items-center gap-2 border-b border-ink-700 px-4 py-3">
+                        <x-user-avatar :user="$analyst" size="h-6 w-6 text-[10px]" />
+                        <div class="min-w-0">
+                            <p class="truncate text-sm font-medium text-paper-100">{{ $analyst->name }}</p>
+                            <p class="text-xs text-paper-400">{{ $tickets->where('analyst_id', $analyst->id)->count() }} chamado(s)</p>
+                        </div>
+                    </div>
+                    <div class="board-column flex-1 space-y-3 p-3" data-analyst-id="{{ $analyst->id }}">
+                        @foreach ($tickets->where('analyst_id', $analyst->id) as $ticket)
+                            @include('dashboard.partials.board-card', ['ticket' => $ticket])
+                        @endforeach
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
+        <aside class="lg:sticky lg:top-4 lg:self-start">
+            @include('dashboard.partials.activity-feed')
+        </aside>
     </div>
 
     @push('scripts')

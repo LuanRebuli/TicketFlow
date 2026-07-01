@@ -100,4 +100,32 @@ class TicketServiceTest extends TestCase
 
         app(TicketService::class)->changeStatus($ticket, TicketStatus::EmAndamento, $analyst);
     }
+
+    public function test_recent_activity_returns_audits_ordered_by_newest_first(): void
+    {
+        $manager = User::factory()->gerente()->create();
+        $ticket = Ticket::factory()->status(TicketStatus::Aberto)->create();
+
+        $ticket->update(['status' => TicketStatus::EmAndamento]);
+        $ticket->update(['status' => TicketStatus::Resolvido]);
+
+        $activity = app(TicketService::class)->recentActivity();
+
+        $this->assertGreaterThanOrEqual(3, $activity->count());
+        $this->assertTrue(
+            $activity->first()->created_at->gte($activity->last()->created_at)
+        );
+    }
+
+    public function test_recent_activity_respects_limit(): void
+    {
+        $ticket = Ticket::factory()->status(TicketStatus::Aberto)->create();
+        $ticket->update(['status' => TicketStatus::EmAndamento]);
+        $ticket->update(['status' => TicketStatus::Resolvido]);
+        $ticket->update(['status' => TicketStatus::EmAndamento]);
+
+        $activity = app(TicketService::class)->recentActivity(limit: 2);
+
+        $this->assertCount(2, $activity);
+    }
 }

@@ -8,6 +8,7 @@ use App\Exceptions\InvalidStatusTransitionException;
 use App\Exceptions\TicketAssignmentException;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Repositories\Contracts\AuditRepositoryInterface;
 use App\Repositories\Contracts\TicketRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -15,6 +16,7 @@ class TicketService
 {
     public function __construct(
         private readonly TicketRepositoryInterface $tickets,
+        private readonly AuditRepositoryInterface $audits,
     ) {
     }
 
@@ -80,6 +82,11 @@ class TicketService
     public function managerBoardTickets(): Collection
     {
         return $this->tickets->getManagerBoardTickets();
+    }
+
+    public function recentActivity(int $limit = 20): Collection
+    {
+        return $this->audits->recentActivity($limit);
     }
 
     private function canTransition(Ticket $ticket, TicketStatus $from, TicketStatus $to, User $actor): bool
