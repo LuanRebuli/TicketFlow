@@ -52,14 +52,14 @@ class TicketController extends Controller
 
     public function assign(AssignAnalystRequest $request, Ticket $ticket): RedirectResponse|JsonResponse
     {
-        $analystId = $request->validated('analyst_id');
-        $analyst = $analystId
-            ? User::query()->where('role', UserRole::Analista)->findOrFail($analystId)
-            : null;
-
         if ($request->user()->role === UserRole::Analista) {
-            $this->tickets->selfAssign($ticket, $analyst);
+            $this->tickets->selfAssign($ticket, $request->user());
         } else {
+            $analystId = $request->validated('analyst_id');
+            $analyst = $analystId
+                ? User::query()->where('role', UserRole::Analista)->findOrFail($analystId)
+                : null;
+
             $this->tickets->assignAnalyst($ticket, $analyst);
         }
 
