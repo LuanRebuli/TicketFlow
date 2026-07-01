@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'implementation' => OwenIt\Auditing\Models\Audit::class,
+    'implementation' => App\Models\Audit::class,
 
     /*
     |--------------------------------------------------------------------------
@@ -194,5 +194,5 @@ return [
     |
     */
 
-    'console' => false,
+    'console' => env('AUDITING_CONSOLE', false),
 ];
